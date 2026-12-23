@@ -16,14 +16,21 @@ The NextAI Chatbot is designed to provide users with an engaging conversational 
 
 ## Built With:
 
-- **Next.js**: A React framework for building web applications with server-side rendering and route pre-fetching.
-- **OpenAI**: The AI engine driving conversational intelligence.
-- **Vercel AI SDK**: For effortless scaling and deployment.
-- **Tailwind CSS**: For modern and responsive styling.
+- **Next.js 16** (React 19): A React framework for building web applications with server-side rendering and route pre-fetching.
+- **OpenAI** (`gpt-3.5-turbo`): The AI engine driving conversational intelligence.
+- **Vercel AI SDK 7**: For effortless scaling and deployment.
+- **Tailwind CSS 4**: For modern and responsive styling.
 
 ## Local Deployment Guide
 
+You need Node.js 22 or newer and an OpenAI API key.
+
 1. Clone the repository to your local machine and navigate to the `next-chat-bot` directory.
+
+```
+git clone https://github.com/NigelMarshal/next-chat-bot.git
+cd next-chat-bot
+```
 
 2. Run the following command to install the necessary libraries and frameworks:
 
@@ -47,3 +54,16 @@ npm run dev
 ```
 
 6. View the app live locally on [http://localhost:3000](http://localhost:3000)
+
+7. To run the production version instead, build it and start it
+
+```
+npm run build
+npm start
+```
+
+8. Check the code with ESLint
+
+```
+npm run lint
+```
