@@ -1,11 +1,21 @@
 "use client";
 
-import { useChat } from "ai/react";
-import React from "react";
+import { useChat } from "@ai-sdk/react";
+import React, { useState } from "react";
 
 export default function Chat() {
-  const { messages, input, handleInputChange, handleSubmit } = useChat();
+  const { messages, sendMessage, stop } = useChat();
+  const [input, setInput] = useState("");
   const currentYear = new Date().getFullYear();
+
+  async function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!input) return;
+    setInput("");
+    // A new question ends the answer that is still coming in
+    await stop();
+    sendMessage({ text: input });
+  }
 
   return (
     <div className="flex flex-col h-screen">
@@ -29,7 +39,11 @@ export default function Chat() {
                 <span className="text-sm font-bold">
                   {m.role === "user" ? "Ordinary human:" : "Friendly(?)AI:"}
                 </span>
-                <p className="mt-1 text-sm">{m.content}</p>
+                <p className="mt-1 text-sm">
+                  {m.parts.map((part) =>
+                    part.type === "text" ? part.text : null
+                  )}
+                </p>
               </li>
             ))}
           </ul>
@@ -43,7 +57,7 @@ export default function Chat() {
           <label className="flex-grow">
             <input
               value={input}
-              onChange={handleInputChange}
+              onChange={(event) => setInput(event.target.value)}
               placeholder="Ask me anything!"
               className="w-full p-3 m-1 text-sm leading-tight text-gray-800 border rounded shadow appearance-none focus:outline-none focus:shadow-outline"
             />
