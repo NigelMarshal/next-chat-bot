@@ -1,21 +1,31 @@
 "use client";
 
-import { useChat } from "ai/react";
-import React from "react";
+import { useChat } from "@ai-sdk/react";
+import React, { useState } from "react";
 
 export default function Chat() {
-  const { messages, input, handleInputChange, handleSubmit } = useChat();
+  const { messages, sendMessage, stop } = useChat();
+  const [input, setInput] = useState("");
   const currentYear = new Date().getFullYear();
+
+  async function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!input) return;
+    setInput("");
+    // A new question ends the answer that is still coming in
+    await stop();
+    sendMessage({ text: input });
+  }
 
   return (
     <div className="flex flex-col h-screen">
-      <header className="px-6 py-4 bg-gradient-to-r from-gray-700 via-gray-800 to-gray-900 text-white shadow-md">
+      <header className="px-6 py-4 bg-linear-to-r from-gray-700 via-gray-800 to-gray-900 text-white shadow-md">
         <h1 className="text-2xl font-bold text-center">HAL NOT 9000</h1>
       </header>
 
       {/* Chat Container */}
       <div className="flex flex-col flex-1 p-4 overflow-auto bg-gray-300">
-        <div className="flex flex-col flex-1 p-4 mb-4 bg-white rounded-lg shadow">
+        <div className="flex flex-col flex-1 p-4 mb-4 bg-white rounded-lg shadow-sm">
           <ul className="space-y-2">
             {messages.map((m, index) => (
               <li
@@ -29,7 +39,11 @@ export default function Chat() {
                 <span className="text-sm font-bold">
                   {m.role === "user" ? "Ordinary human:" : "Friendly(?)AI:"}
                 </span>
-                <p className="mt-1 text-sm">{m.content}</p>
+                <p className="mt-1 text-sm">
+                  {m.parts.map((part) =>
+                    part.type === "text" ? part.text : null
+                  )}
+                </p>
               </li>
             ))}
           </ul>
@@ -38,19 +52,19 @@ export default function Chat() {
         {/* Input Area */}
         <form
           onSubmit={handleSubmit}
-          className="flex items-end w-full p-2 bg-white rounded-lg shadow"
+          className="flex items-end w-full p-2 bg-white rounded-lg shadow-sm"
         >
-          <label className="flex-grow">
+          <label className="grow">
             <input
               value={input}
-              onChange={handleInputChange}
+              onChange={(event) => setInput(event.target.value)}
               placeholder="Ask me anything!"
-              className="w-full p-3 m-1 text-sm leading-tight text-gray-800 border rounded shadow appearance-none focus:outline-none focus:shadow-outline"
+              className="w-full p-3 m-1 text-sm leading-tight text-gray-800 border rounded-sm shadow-sm appearance-none focus:outline-hidden focus:shadow-outline"
             />
           </label>
           <button
             type="submit"
-            className="px-4 py-2 text-white bg-blue-800 rounded hover:bg-blue-900 focus:outline-none focus:shadow-outline"
+            className="px-4 py-2 text-white bg-blue-800 rounded-sm hover:bg-blue-900 focus:outline-hidden focus:shadow-outline"
           >
             Send
           </button>
