@@ -6,13 +6,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.143",
     "@ai-sdk/react": "^4.0.214",
     "ai": "^7.1.18",
-    "next": "^15.5.31",
+    "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -20,8 +20,8 @@
     "@types/node": "^20.19.43",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "eslint": "^8.57.1",
-    "eslint-config-next": "^15.5.31",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
     "postcss": "^8.5.35",
     "tailwindcss": "^3.4.19",
     "typescript": "^5.9.3"
