@@ -125,3 +125,11 @@ test("shows no error while a new question replaces a waiting one", async () => {
   );
   expect(alerts).toEqual([]);
 });
+
+test("does not send a message of only spaces", async () => {
+  render(<Chat />);
+  send("   ");
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(fetchMock).not.toHaveBeenCalled();
+  expect(items()).toEqual([]);
+});

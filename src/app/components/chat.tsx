@@ -21,7 +21,7 @@ export default function Chat() {
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    if (!input) return;
+    if (!input.trim()) return;
     setInput("");
     // A new question ends the answer that is still coming in
     await stop();
