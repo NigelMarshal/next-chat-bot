@@ -50,6 +50,8 @@ export async function POST(req: Request) {
     maxOutputTokens: MAX_ANSWER_TOKENS,
     // Hidden reasoning counts as output and could use up the limit before any text
     reasoning: "none",
+    // Stop the model too when the visitor stops the answer
+    abortSignal: req.signal,
   });
 
   // Respond with the stream

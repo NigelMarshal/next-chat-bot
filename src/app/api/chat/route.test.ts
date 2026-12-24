@@ -160,3 +160,13 @@ test("refuses a body that is not JSON", async () => {
   );
   expect(response.status).toBe(400);
 });
+
+test("stops the model when the visitor stops the request", async () => {
+  const visitor = new AbortController();
+  await (await ask([text("user", "Hi")], visitor.signal)).text();
+
+  const { abortSignal } = model.doStreamCalls[0];
+  expect(abortSignal?.aborted).toBe(false);
+  visitor.abort();
+  expect(abortSignal?.aborted).toBe(true);
+});
