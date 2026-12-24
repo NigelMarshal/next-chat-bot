@@ -23,7 +23,7 @@ You type a question, the server sends the chat to OpenAI, and the answer appears
 
 ## Local Deployment Guide
 
-You need Node.js 22 or newer and an OpenAI API key.
+You need Node.js 22 or newer and an OpenAI API key from an account with credit: the free tier does not include `gpt-6-luna`.
 
 1. Clone the repository to your local machine and navigate to the `next-chat-bot` directory.
 
