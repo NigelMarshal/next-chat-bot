@@ -1,12 +1,23 @@
 "use client";
 
 import { useChat } from "@ai-sdk/react";
+import type { UIMessage } from "ai";
 import React, { useState } from "react";
+import { MAX_MESSAGE_LENGTH } from "../message-limit";
+
+const textOf = (message: UIMessage) =>
+  message.parts.map((part) => (part.type === "text" ? part.text : "")).join("");
 
 export default function Chat() {
-  const { messages, sendMessage, stop } = useChat();
+  const { messages, sendMessage, status, error, stop } = useChat();
   const [input, setInput] = useState("");
   const currentYear = new Date().getFullYear();
+
+  const lastMessage = messages.at(-1);
+  const answer = lastMessage?.role === "assistant" ? textOf(lastMessage) : "";
+  const isBusy = status === "submitted" || status === "streaming";
+  const isThinking = isBusy && !answer;
+  const hasFailed = error || (lastMessage && !isBusy && !answer);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -39,14 +50,23 @@ export default function Chat() {
                 <span className="text-sm font-bold">
                   {m.role === "user" ? "Ordinary human:" : "Friendly(?)AI:"}
                 </span>
-                <p className="mt-1 text-sm">
-                  {m.parts.map((part) =>
-                    part.type === "text" ? part.text : null
-                  )}
-                </p>
+                <p className="mt-1 text-sm">{textOf(m)}</p>
               </li>
             ))}
           </ul>
+          {/* Screen readers read out what changes here: first the waiting, then the whole answer once */}
+          <p
+            role="status"
+            className={isThinking ? "mt-2 text-sm text-gray-600" : "sr-only"}
+          >
+            {isThinking ? "Thinking…" : isBusy ? "" : answer}
+          </p>
+          {hasFailed && (
+            <p role="alert" className="mt-2 text-sm text-red-700">
+              Sorry, something went wrong with this answer. Please try again. If
+              it happens again, look in the terminal of the server.
+            </p>
+          )}
         </div>
 
         {/* Input Area */}
@@ -58,6 +78,7 @@ export default function Chat() {
             <input
               value={input}
               onChange={(event) => setInput(event.target.value)}
+              maxLength={MAX_MESSAGE_LENGTH}
               placeholder="Ask me anything!"
               className="w-full p-3 m-1 text-sm leading-tight text-gray-800 border rounded-sm shadow-sm appearance-none focus:outline-hidden focus:shadow-outline"
             />
