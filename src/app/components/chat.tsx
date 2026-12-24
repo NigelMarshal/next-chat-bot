@@ -80,12 +80,12 @@ export default function Chat() {
               onChange={(event) => setInput(event.target.value)}
               maxLength={MAX_MESSAGE_LENGTH}
               placeholder="Ask me anything!"
-              className="w-full p-3 m-1 text-sm leading-tight text-gray-800 border rounded-sm shadow-sm appearance-none focus:outline-hidden focus:shadow-outline"
+              className="w-full p-3 m-1 text-sm leading-tight text-gray-800 border rounded-sm shadow-sm appearance-none outline-offset-2 outline-blue-600 focus-visible:outline-2"
             />
           </label>
           <button
             type="submit"
-            className="px-4 py-2 text-white bg-blue-800 rounded-sm hover:bg-blue-900 focus:outline-hidden focus:shadow-outline"
+            className="px-4 py-2 text-white bg-blue-800 rounded-sm hover:bg-blue-900 outline-offset-2 outline-blue-600 focus-visible:outline-2"
           >
             Send
           </button>
