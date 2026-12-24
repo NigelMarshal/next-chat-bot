@@ -59,9 +59,9 @@ export default function Chat() {
           className="relative flex-1 p-4 mb-4 overflow-auto bg-white rounded-lg shadow-sm"
         >
           <ul className="space-y-2">
-            {messages.map((m, index) => (
+            {messages.map((m) => (
               <li
-                key={index}
+                key={m.id}
                 className={`max-w-xs lg:max-w-md p-3 rounded-lg ${
                   m.role === "user"
                     ? "bg-blue-700 text-white ml-auto"
