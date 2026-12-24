@@ -120,7 +120,7 @@ export default function Chat() {
           <p>
             © {currentYear} by{" "}
             <a
-              href="https://github.com/yourusername"
+              href="https://github.com/NigelMarshal"
               target="_blank"
               rel="noopener noreferrer"
               className="font-semibold hover:text-blue-800"
