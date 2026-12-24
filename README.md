@@ -1,10 +1,10 @@
 # NextAI Chatbot
 
-This project is a showcase of integration between Next.js, OpenAI's powerful language models, Vercel's seamless deployment capabilities, and Tailwind CSS for a sleek user interface.
+A small learning project: one chat page that connects Next.js, the Vercel AI SDK and an OpenAI model, styled with Tailwind CSS.
 
 ## Project Overview
 
-The NextAI Chatbot is designed to provide users with an engaging conversational experience. By leveraging OpenAI's advanced AI, the chatbot understands and generates human-like text, making each interaction smooth and natural.
+You type a question, the server sends the chat to OpenAI, and the answer appears while it is written. The chat is not saved: it is gone when you reload the page.
 
 <p align="center">
   <img src="https://github.com/NigelMarshal/next-chat-bot/assets/11574237/f50db868-529e-4fe5-942e-f6b02c84af88" alt="Screenshot 2024-04-23 at 1 46 49 PM">
@@ -16,10 +16,10 @@ The NextAI Chatbot is designed to provide users with an engaging conversational 
 
 ## Built With:
 
-- **Next.js 16** (React 19): A React framework for building web applications with server-side rendering and route pre-fetching.
-- **OpenAI** (`gpt-3.5-turbo`): The AI engine driving conversational intelligence.
-- **Vercel AI SDK 7**: For effortless scaling and deployment.
-- **Tailwind CSS 4**: For modern and responsive styling.
+- **Next.js 16** (React 19): Serves the page and the one API route, `/api/chat`, which keeps the OpenAI key on the server.
+- **OpenAI** (`gpt-6-luna`): The model that writes the answers.
+- **Vercel AI SDK 7**: Calls the model and streams its answer to the page.
+- **Tailwind CSS 4**: For the styling.
 
 ## Local Deployment Guide
 
@@ -47,6 +47,12 @@ npm install
 OPENAI_API_KEY=yourApiKeyGoesHere
 ```
 
+To use another OpenAI model, add its name too. Without this line the app asks for `gpt-6-luna`.
+
+```
+OPENAI_MODEL=anotherModelName
+```
+
 5. Start the dev server
 
 ```
@@ -62,8 +68,15 @@ npm run build
 npm start
 ```
 
-8. Check the code with ESLint
+8. Check the code with ESLint and run the tests (they need no key)
 
 ```
 npm run lint
+npm test
 ```
+
+## Limits and Costs
+
+- All chat text goes to OpenAI, and you pay for each question and answer.
+- A message can have 8,000 characters. The model gets the newest 20 messages, text only, and an answer stops at 4,000 tokens.
+- There is no login and no limit on the number of requests per visitor. Before you put the app online, add at least one of them and set a spending limit at OpenAI: anyone who can open the page can use your key.
