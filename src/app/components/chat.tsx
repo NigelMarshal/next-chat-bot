@@ -2,7 +2,7 @@
 
 import { useChat } from "@ai-sdk/react";
 import type { UIMessage } from "ai";
-import React, { useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { MAX_MESSAGE_LENGTH } from "../message-limit";
 
 const textOf = (message: UIMessage) =>
@@ -19,24 +19,45 @@ export default function Chat() {
   const isThinking = isBusy && !answer;
   const hasFailed = error || (lastMessage && !isBusy && !answer);
 
+  // Follow the newest text, unless the reader scrolled up
+  const chatBox = useRef<HTMLDivElement>(null);
+  const isFollowing = useRef(true);
+  useLayoutEffect(() => {
+    const box = chatBox.current;
+    if (box && isFollowing.current) box.scrollTop = box.scrollHeight;
+  }, [messages, isThinking, hasFailed]);
+
+  function handleScroll(event: React.UIEvent<HTMLDivElement>) {
+    const { scrollHeight, scrollTop, clientHeight } = event.currentTarget;
+    isFollowing.current = scrollHeight - scrollTop - clientHeight < 40;
+  }
+
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (!input.trim()) return;
     setInput("");
+    isFollowing.current = true;
     // A new question ends the answer that is still coming in
     await stop();
     sendMessage({ text: input });
   }
 
   return (
-    <div className="flex flex-col h-screen">
+    <div className="flex flex-col h-dvh">
       <header className="px-6 py-4 bg-linear-to-r from-gray-700 via-gray-800 to-gray-900 text-white shadow-md">
         <h1 className="text-2xl font-bold text-center">HAL NOT 9000</h1>
       </header>
 
       {/* Chat Container */}
-      <div className="flex flex-col flex-1 p-4 overflow-auto bg-gray-300">
-        <div className="flex flex-col flex-1 p-4 mb-4 bg-white rounded-lg shadow-sm">
+      <div className="flex flex-col flex-1 min-h-0 p-4 bg-gray-300">
+        <div
+          ref={chatBox}
+          onScroll={handleScroll}
+          role="region"
+          aria-label="Messages"
+          tabIndex={0}
+          className="relative flex-1 p-4 mb-4 overflow-auto bg-white rounded-lg shadow-sm"
+        >
           <ul className="space-y-2">
             {messages.map((m, index) => (
               <li
