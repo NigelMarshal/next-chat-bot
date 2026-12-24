@@ -77,6 +77,16 @@ test("asks for a current model, or for the one in OPENAI_MODEL", async () => {
   expect(openai.chat).toHaveBeenLastCalledWith("another-model");
 });
 
+test("turns reasoning off only for its own model", async () => {
+  vi.stubEnv("OPENAI_MODEL", "");
+  await (await ask([text("user", "Hi")])).text();
+  expect(model.doStreamCalls[0].reasoning).toBe("none");
+
+  vi.stubEnv("OPENAI_MODEL", "another-model");
+  await (await ask([text("user", "Hi")])).text();
+  expect(model.doStreamCalls[1].reasoning).not.toBe("none");
+});
+
 test("limits the length of the answer", async () => {
   await (await ask([text("user", "Hi")])).text();
   expect(model.doStreamCalls[0].maxOutputTokens).toBe(4000);

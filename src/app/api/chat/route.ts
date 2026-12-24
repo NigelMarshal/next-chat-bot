@@ -48,8 +48,9 @@ export async function POST(req: Request) {
     model: openai.chat(process.env.OPENAI_MODEL || DEFAULT_MODEL),
     messages,
     maxOutputTokens: MAX_ANSWER_TOKENS,
-    // Hidden reasoning counts as output and could use up the limit before any text
-    reasoning: "none",
+    // Hidden reasoning counts as output and could use up the limit before any text.
+    // A model from OPENAI_MODEL may not know this setting, so it keeps its own default
+    reasoning: process.env.OPENAI_MODEL ? undefined : "none",
     // Stop the model too when the visitor stops the answer
     abortSignal: req.signal,
   });
