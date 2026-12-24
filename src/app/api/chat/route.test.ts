@@ -1,7 +1,7 @@
 import { openai } from "@ai-sdk/openai";
 import { simulateReadableStream } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
-import { beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { POST } from "./route";
 
 vi.mock("@ai-sdk/openai", () => ({ openai: { chat: vi.fn() } }));
@@ -37,6 +37,8 @@ beforeEach(() => {
   vi.mocked(openai.chat).mockReset().mockReturnValue(model);
 });
 
+afterEach(() => vi.unstubAllEnvs());
+
 function ask(messages: unknown, signal?: AbortSignal) {
   return POST(
     new Request("http://localhost/api/chat", {
@@ -63,4 +65,14 @@ test("streams the answer of the model", async () => {
   expect(model.doStreamCalls[0].prompt).toMatchObject([
     { role: "user", content: [{ type: "text", text: "Hi" }] },
   ]);
+});
+
+test("asks for a current model, or for the one in OPENAI_MODEL", async () => {
+  vi.stubEnv("OPENAI_MODEL", "");
+  await (await ask([text("user", "Hi")])).text();
+  expect(openai.chat).toHaveBeenLastCalledWith("gpt-6-luna");
+
+  vi.stubEnv("OPENAI_MODEL", "another-model");
+  await (await ask([text("user", "Hi")])).text();
+  expect(openai.chat).toHaveBeenLastCalledWith("another-model");
 });
