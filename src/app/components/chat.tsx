@@ -50,7 +50,9 @@ export default function Chat() {
                 <span className="text-sm font-bold">
                   {m.role === "user" ? "Ordinary human:" : "Friendly(?)AI:"}
                 </span>
-                <p className="mt-1 text-sm">{textOf(m)}</p>
+                <p className="mt-1 text-sm whitespace-pre-wrap wrap-break-word">
+                  {textOf(m)}
+                </p>
               </li>
             ))}
           </ul>
