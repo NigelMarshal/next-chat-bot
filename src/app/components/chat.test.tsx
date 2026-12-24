@@ -41,9 +41,9 @@ function openAnswer() {
       controller.enqueue(event({ type: "text-start", id: "1" }));
       controller.enqueue(event({ type: "text-delta", id: "1", delta }));
     },
-    end() {
+    end(finishReason = "stop") {
       controller.enqueue(event({ type: "finish-step" }));
-      controller.enqueue(event({ type: "finish" }));
+      controller.enqueue(event({ type: "finish", finishReason }));
       controller.close();
     },
   };
@@ -100,30 +100,34 @@ test("says so when the answer has no text", async () => {
   openAnswer().end();
   render(<Chat />);
   send("Hi");
-  expect((await screen.findByRole("alert")).textContent).toContain("went wrong");
+  expect((await screen.findByRole("alert")).textContent).toContain("stopped");
 });
 
-test("shows no error while a new question replaces a waiting one", async () => {
-  const added: Node[] = [];
-  const observer = new MutationObserver((changes) =>
-    changes.forEach((change) => added.push(...change.addedNodes))
-  );
-  observer.observe(document.body, { childList: true, subtree: true });
+test("says so when the answer reached its length limit", async () => {
+  const answer = openAnswer();
+  render(<Chat />);
+  send("Hi");
+  answer.write("Once upon a");
+  answer.end("length");
+  expect((await screen.findByRole("alert")).textContent).toContain("stopped");
+  expect(items().at(-1)).toContain("Once upon a");
+});
 
+test("shows no alert when a new question replaces a waiting one", async () => {
   openAnswer();
   render(<Chat />);
   send("First");
   await waitFor(() => expect(items()).toEqual(["Ordinary human:First"]));
-  openAnswer().write("Second answer");
-  send("Second");
-  await waitFor(() => expect(items().at(-1)).toContain("Second answer"));
 
-  observer.disconnect();
-  expect(items()).toHaveLength(3);
-  const alerts = added.filter(
-    (node) => node instanceof Element && node.role === "alert"
+  const second = openAnswer();
+  send("Second");
+  second.write("Second answer");
+  second.end();
+  await waitFor(() =>
+    expect(screen.getByRole("status").textContent).toBe("Second answer")
   );
-  expect(alerts).toEqual([]);
+  expect(items()).toHaveLength(3);
+  expect(screen.queryByRole("alert")).toBeNull();
 });
 
 test("does not send a message of only spaces", async () => {

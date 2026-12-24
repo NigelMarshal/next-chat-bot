@@ -9,7 +9,11 @@ const textOf = (message: UIMessage) =>
   message.parts.map((part) => (part.type === "text" ? part.text : "")).join("");
 
 export default function Chat() {
-  const { messages, sendMessage, status, error, stop } = useChat();
+  const [isCutOff, setIsCutOff] = useState(false);
+  const { messages, sendMessage, status, error, stop } = useChat({
+    onFinish: ({ message, finishReason, isAbort }) =>
+      setIsCutOff(!isAbort && (finishReason === "length" || !textOf(message))),
+  });
   const [input, setInput] = useState("");
   const currentYear = new Date().getFullYear();
 
@@ -17,7 +21,6 @@ export default function Chat() {
   const answer = lastMessage?.role === "assistant" ? textOf(lastMessage) : "";
   const isBusy = status === "submitted" || status === "streaming";
   const isThinking = isBusy && !answer;
-  const hasFailed = error || (lastMessage && !isBusy && !answer);
 
   // Follow the newest text, unless the reader scrolled up
   const chatBox = useRef<HTMLDivElement>(null);
@@ -25,7 +28,7 @@ export default function Chat() {
   useLayoutEffect(() => {
     const box = chatBox.current;
     if (box && isFollowing.current) box.scrollTop = box.scrollHeight;
-  }, [messages, isThinking, hasFailed]);
+  }, [messages, isThinking, error, isCutOff]);
 
   function handleScroll(event: React.UIEvent<HTMLDivElement>) {
     const { scrollHeight, scrollTop, clientHeight } = event.currentTarget;
@@ -36,6 +39,7 @@ export default function Chat() {
     event.preventDefault();
     if (!input.trim()) return;
     setInput("");
+    setIsCutOff(false);
     isFollowing.current = true;
     // A new question ends the answer that is still coming in
     await stop();
@@ -84,10 +88,11 @@ export default function Chat() {
           >
             {isThinking ? "Thinking…" : isBusy ? "" : answer}
           </p>
-          {hasFailed && (
+          {(error || isCutOff) && (
             <p role="alert" className="mt-2 text-sm text-red-700">
-              Sorry, something went wrong with this answer. Please try again. If
-              it happens again, look in the terminal of the server.
+              {error
+                ? "Sorry, something went wrong with this answer. Please try again. If it happens again, look in the terminal of the server."
+                : "The answer stopped before it was complete. Ask for the rest, or ask again."}
             </p>
           )}
         </div>
