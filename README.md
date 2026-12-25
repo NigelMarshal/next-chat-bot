@@ -68,13 +68,6 @@ npm run build
 npm start
 ```
 
-8. Check the code with ESLint and run the tests (they need no key)
-
-```
-npm run lint
-npm test
-```
-
 ## Limits and Costs
 
 - All chat text goes to OpenAI, and you pay for each question and answer.
